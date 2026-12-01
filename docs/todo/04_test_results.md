@@ -17,3 +17,11 @@
 | 8 | 異常系 | 101文字以上の文字列で POST API を送信 | `422 Unprocessable Entity` が返り、登録されない | 合格 |
 | 9 | 異常系 | 存在しない ID（`/api/v1/todos/999999`）へ PATCH / DELETE | `404 Not Found`（`NOT_FOUND`）が返る | 合格 |
 | 10 | 異常系 | 不正な JSON ボディを送信 | `400 Bad Request`（`INVALID_JSON`）が返る | 合格 |
+
+---
+
+## V2 テスト結果
+- **ローカル環境検証 (`feature/todo-v2`)**:
+  - 優先度（高・中・低）を指定した新規タスク登録および DB 保存を確認。
+  - 状態（未完了のみ）× 優先度（低）の複合絞り込み表示を確認。
+  - 既存 V1 API（`GET /api/v1/todos`）の正常応答（後方互換性）を確認。

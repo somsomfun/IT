@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TODOアプリ (V1)</title>
+  <title>TODOアプリ (V2)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -14,7 +14,7 @@
       color: #1f2937;
     }
     .container {
-      max-width: 640px;
+      max-width: 680px;
       margin: 0 auto;
       background: #ffffff;
       border-radius: 12px;
@@ -33,6 +33,15 @@
       margin: 0;
       font-size: 1.5rem;
     }
+    .badge-v2 {
+      font-size: 0.75rem;
+      background-color: #dbeafe;
+      color: #1d4ed8;
+      padding: 2px 8px;
+      border-radius: 999px;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
     .count {
       font-size: 0.9rem;
       color: #6b7280;
@@ -41,15 +50,28 @@
       display: flex;
       gap: 8px;
       margin-bottom: 16px;
+      flex-wrap: wrap;
     }
     .todo-form input[type="text"] {
       flex: 1;
+      min-width: 200px;
       padding: 10px 12px;
       font-size: 1rem;
       border: 1px solid #d1d5db;
       border-radius: 8px;
     }
-    .todo-form input[type="text"]:focus {
+    .todo-form select,
+    .filter-bar select {
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #fff;
+      color: #1f2937;
+    }
+    .todo-form input[type="text"]:focus,
+    .todo-form select:focus,
+    .filter-bar select:focus {
       outline: none;
       border-color: #2563eb;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
@@ -70,6 +92,28 @@
     .todo-form button:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      background-color: #f9fafb;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      border: 1px solid #e5e7eb;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+    .filter-bar select {
+      padding: 6px 10px;
+      font-size: 0.85rem;
     }
     .error-message {
       background-color: #fef2f2;
@@ -114,10 +158,44 @@
       width: 18px;
       height: 18px;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+    .priority-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .priority-high {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+    .priority-medium {
+      background-color: #fef3c7;
+      color: #b45309;
+    }
+    .priority-low {
+      background-color: #e0f2fe;
+      color: #0369a1;
     }
     .todo-item.is-completed .todo-title-text {
       text-decoration: line-through;
       color: #9ca3af;
+    }
+    .todo-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .priority-select-inline {
+      padding: 4px 6px;
+      font-size: 0.8rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background-color: #fff;
     }
     .btn-delete {
       padding: 6px 12px;
@@ -140,7 +218,7 @@
 <body>
   <main class="container">
     <header>
-      <h1>TODOリスト</h1>
+      <h1>TODOリスト<span class="badge-v2">V2</span></h1>
       <span id="todo-count" class="count">読み込み中...</span>
     </header>
 
@@ -153,12 +231,37 @@
         placeholder="新しいタスクを入力（1〜100文字）"
         required
       />
+      <select id="todo-priority" name="priority" aria-label="優先度">
+        <option value="high">優先度：高</option>
+        <option value="medium" selected>優先度：中</option>
+        <option value="low">優先度：低</option>
+      </select>
       <button type="submit" id="todo-submit">追加</button>
     </form>
 
+    <section class="filter-bar" aria-label="絞り込みフィルター">
+      <div class="filter-group">
+        <label for="filter-status">状態:</label>
+        <select id="filter-status">
+          <option value="all" selected>すべて</option>
+          <option value="active">未完了のみ</option>
+          <option value="completed">完了済みのみ</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-priority">優先度:</label>
+        <select id="filter-priority">
+          <option value="all" selected>すべて</option>
+          <option value="high">高</option>
+          <option value="medium">中</option>
+          <option value="low">低</option>
+        </select>
+      </div>
+    </section>
+
     <div id="todo-error" class="error-message" role="alert" hidden></div>
     <div id="todo-loading" class="status-text" hidden>タスクを読み込んでいます...</div>
-    <div id="todo-empty" class="status-text" hidden>タスクはまだありません。上のフォームから追加してください。</div>
+    <div id="todo-empty" class="status-text" hidden>条件に一致するタスクはありません。</div>
 
     <ul id="todo-list" class="todo-list"></ul>
   </main>
