@@ -1,6 +1,7 @@
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import path from 'path';
-import { pool } from './db';
+import { pool } from './db.js';
+import todoRouter from './src/apps/todo/todoRouter.js';
 
 const app = express(); // Expressアプリケーションを作成
 const port: number = 3000; // ローカルで使用するポート番号
@@ -9,9 +10,25 @@ const port: number = 3000; // ローカルで使用するポート番号
 // Expressの基本設定
 // ------------------------------
 app.use(express.urlencoded({ extended: true })); // フォームから送信されたデータを受け取れるようにする
+app.use(express.json()); // JSON形式のリクエストボディを受け取れるようにする
 app.use(express.static(path.join(process.cwd(), 'public'))); // CSSや画像などの静的ファイルを公開する
 app.set('view engine', 'ejs'); // テンプレートエンジンにEJSを設定
 app.set('views', path.join(process.cwd(), 'views')); // EJSファイルを保存するフォルダーを指定
+
+// 不正なJSONボディに対する400エラーハンドラ
+app.use((err: unknown, _req: Request, res: Response, next: NextFunction): void => {
+  if (err instanceof SyntaxError && 'body' in err) {
+    res.status(400).json({
+      ok: false,
+      error: {
+        code: 'INVALID_JSON',
+        message: 'リクエストボディのJSON形式が不正です。',
+      },
+    });
+    return;
+  }
+  next(err);
+});
 
 // ------------------------------
 // ルーティング
@@ -47,6 +64,14 @@ app.get('/db-sample', async (_req: Request, res: Response) => {
   }
 });
 
+// 「/todo」にアクセスされたときの処理（TODOアプリ画面）
+app.get('/todo', (_req: Request, res: Response): void => {
+  res.render('todo/index');
+});
+
+// 「/api/v1/todos」のAPIルーティング
+app.use('/api/v1/todos', todoRouter);
+
 // ------------------------------
 // サーバー起動
 // ------------------------------
@@ -54,3 +79,5 @@ app.get('/db-sample', async (_req: Request, res: Response) => {
 app.listen(port, (): void => {
   console.log(`Server started: http://localhost:${port}`);
 });
+
+export default app;
