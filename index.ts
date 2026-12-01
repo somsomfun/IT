@@ -69,8 +69,9 @@ app.get('/todo', (_req: Request, res: Response): void => {
   res.render('todo/index');
 });
 
-// 「/api/v1/todos」のAPIルーティング
+// 「/api/v1/todos」および「/api/v2/todos」のAPIルーティング
 app.use('/api/v1/todos', todoRouter);
+app.use('/api/v2/todos', todoRouter);
 
 // ------------------------------
 // サーバー起動
