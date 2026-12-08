@@ -9,9 +9,9 @@ import {
 } from "./aiV2Model.js";
 import { generateContextualAnswer } from "./aiV2Service.js";
 
-// 正の整数IDかどうかを検証するヘルパー
-function parsePositiveInt(raw: string): number | null {
-  if (!/^[1-9]\d*$/.test(raw)) {
+// 正の整数IDかどうかを検証するヘルパー（string | string[] に対応）
+function parsePositiveInt(raw: string | string[] | undefined): number | null {
+  if (typeof raw !== "string" || !/^[1-9]\d*$/.test(raw)) {
     return null;
   }
   const num = Number(raw);
