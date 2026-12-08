@@ -3,6 +3,7 @@ import path from 'path';
 import { pool } from './db.js';
 import todoRouter from './src/apps/todo/todoRouter.js';
 import aiRouter from "./src/apps/ai/aiRouter";
+import aiV2ApiRouter, { aiV2PageRouter } from "./src/apps/ai/v2/aiV2Router.js";
 
 const app = express(); // Expressアプリケーションを作成
 const port: number = 3000; // ローカルで使用するポート番号
@@ -11,6 +12,7 @@ const port: number = 3000; // ローカルで使用するポート番号
 // Expressの基本設定
 // ------------------------------
 app.use(express.urlencoded({ extended: true })); // フォームから送信されたデータを受け取れるようにする
+app.use('/api/ai/v2', aiV2ApiRouter); // V2のAPI（16 KiB制限・停止制御付き）
 app.use(express.json()); // JSON形式のリクエストボディを受け取れるようにする
 app.use(express.static(path.join(process.cwd(), 'public'))); // CSSや画像などの静的ファイルを公開する
 app.set('view engine', 'ejs'); // テンプレートエンジンにEJSを設定
@@ -73,6 +75,7 @@ app.get('/todo', (_req: Request, res: Response): void => {
 // 「/api/v1/todos」および「/api/v2/todos」のAPIルーティング
 app.use('/api/v1/todos', todoRouter);
 app.use('/api/v2/todos', todoRouter);
+app.use("/ai/v2", aiV2PageRouter);
 app.use("/ai", aiRouter);
 
 // ------------------------------
