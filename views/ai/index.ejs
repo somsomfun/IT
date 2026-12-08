@@ -3,83 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AIに質問する</title>
+  <title><%= title %></title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 min-h-screen py-10 px-4 text-gray-800">
-  <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-md p-6 md:p-8">
-    <!-- ヘッダー -->
-    <div class="flex items-center justify-between border-b pb-4 mb-6">
-      <h1 class="text-2xl font-bold text-gray-900">AIに質問する</h1>
-      <a href="/todo" class="text-sm text-blue-600 hover:underline">
-        ← TODO一覧へ
-      </a>
+<body class="bg-slate-50 text-slate-800 min-h-screen py-8 px-4">
+  <div class="max-w-2xl mx-auto space-y-6">
+    <!-- メインカード -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+        <h1 class="text-2xl font-bold text-slate-900">AIに質問する</h1>
+        <a href="/todo" class="text-sm font-medium text-blue-600 hover:text-blue-800">
+          ← TODO一覧へ
+        </a>
+      </div>
+
+      <form id="ai-form" class="space-y-4">
+        <div>
+          <label for="model" class="block text-sm font-medium text-slate-700 mb-1">
+            使用モデル
+          </label>
+          <select
+            id="model"
+            name="model"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+          >
+            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite（高速・軽量）</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash（高精度）</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="prompt" class="block text-sm font-medium text-slate-700">
+              質問内容
+            </label>
+            <span id="char-count" class="text-xs text-slate-400">0 / 2000</span>
+          </div>
+          <textarea
+            id="prompt"
+            name="prompt"
+            rows="4"
+            maxlength="2000"
+            placeholder="AIに聞きたいことを入力してください..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+          ></textarea>
+        </div>
+
+        <div
+          id="error-box"
+          class="hidden rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+        ></div>
+
+        <button
+          type="submit"
+          id="submit-btn"
+          class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
+        >
+          質問を送信する
+        </button>
+      </form>
+
+      <!-- AIの回答エリア -->
+      <div class="mt-6 pt-6 border-t border-slate-200">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold text-slate-700">AIの回答</h2>
+          <span
+            id="used-model-badge"
+            class="hidden text-xs bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full"
+          ></span>
+        </div>
+        <div
+          id="answer-box"
+          class="min-h-[100px] rounded-lg bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 whitespace-pre-wrap leading-relaxed"
+        >ここにAIからの回答が表示されます。</div>
+
+        <!-- AIの回答からTODOへ追加するパネル -->
+        <div
+          id="todo-add-panel"
+          class="hidden mt-4 rounded-lg bg-blue-50/70 border border-blue-200 p-4 space-y-3"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-blue-800">
+              この回答をもとにTODOへ登録（100文字以内）
+            </span>
+            <span id="todo-title-count" class="text-xs text-blue-600">0 / 100</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              id="todo-title-input"
+              maxlength="100"
+              placeholder="タスク名を入力"
+              class="flex-1 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+            />
+            <select
+              id="todo-priority-select"
+              class="rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+            >
+              <option value="high">優先度：高</option>
+              <option value="medium" selected>優先度：中</option>
+              <option value="low">優先度：低</option>
+            </select>
+            <button
+              type="button"
+              id="add-todo-btn"
+              class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap"
+            >
+              TODOに追加
+            </button>
+          </div>
+          <p id="todo-add-status" class="hidden text-xs font-medium"></p>
+        </div>
+      </div>
     </div>
 
-    <!-- 質問フォーム -->
-    <form id="ai-form" class="space-y-5">
-      <div>
-        <label for="model" class="block text-sm font-medium text-gray-700 mb-1">
-          使用モデル
-        </label>
-        <select
-          id="model"
-          name="model"
-          class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+    <!-- 過去の質問履歴カード -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <h2 class="text-base font-bold text-slate-900">過去の質問履歴（最新20件）</h2>
+        <button
+          type="button"
+          id="refresh-history-btn"
+          class="text-xs font-medium text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50"
         >
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（高速・軽量）</option>
-          <option value="gemini-3.8-flash">gemini-3.8-flash（最新バランス型）</option>
-        </select>
+          再読み込み
+        </button>
       </div>
-
-      <div>
-        <div class="flex justify-between items-center mb-1">
-          <label for="prompt" class="block text-sm font-medium text-gray-700">
-            質問内容
-          </label>
-          <span id="char-count" class="text-xs text-gray-400">0 / 2000</span>
-        </div>
-        <textarea
-          id="prompt"
-          name="prompt"
-          rows="5"
-          maxlength="2000"
-          placeholder="AIに聞きたいことを入力してください..."
-          class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-        ></textarea>
+      <div id="history-list" class="space-y-3">
+        <p class="text-sm text-slate-400">履歴を読み込んでいます...</p>
       </div>
-
-      <!-- エラー表示欄 -->
-      <div
-        id="error-box"
-        class="hidden rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700"
-      ></div>
-
-      <button
-        type="submit"
-        id="submit-btn"
-        class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white font-medium text-sm px-6 py-2.5 rounded-lg transition-colors"
-      >
-        質問を送信する
-      </button>
-    </form>
-
-    <!-- AIの回答表示欄 -->
-    <div class="mt-8 pt-6 border-t">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-bold text-gray-800">AIの回答</h2>
-        <span
-          id="used-model-badge"
-          class="hidden text-xs font-medium bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full"
-        ></span>
-      </div>
-      <div
-        id="answer-box"
-        class="min-h-[120px] rounded-lg bg-gray-50 border border-gray-200 p-4 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed"
-      >ここにAIからの回答が表示されます。</div>
     </div>
   </div>
 
-  <script src="/ai/ai.js"></script>
+  <script src="/ai/ai.js" defer></script>
 </body>
 </html>
