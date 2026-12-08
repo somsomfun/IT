@@ -1,5 +1,4 @@
-import { pool } from '../../../db.js';
-
+import { pool } from "../../../db.js";
 export type TodoPriority = 'high' | 'medium' | 'low';
 
 export interface TodoTask {

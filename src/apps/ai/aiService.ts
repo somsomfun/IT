@@ -1,5 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import { pool } from "../../db"; // ※既存の db.ts のエクスポート名に合わせて調整
+import { pool } from "../../../db.js";
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
