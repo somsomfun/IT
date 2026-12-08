@@ -56,28 +56,19 @@ document.addEventListener("DOMContentLoaded", () => {
     todoTitleInput.addEventListener("input", updateTodoCharCount);
   }
 
-  // TODO登録APIへ送信（/todo/api/todos と /todo/api の両方に対応）
+  // TODO登録API（/api/v2/todos）へ送信
   async function postNewTodo(title, priority) {
-    const endpoints = ["/todo/api/todos", "/todo/api"];
-    let lastError = "タスクの登録に失敗しました。";
+    const res = await fetch("/api/v2/todos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, priority }),
+    });
 
-    for (const url of endpoints) {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, priority }),
-      });
-
-      if (res.status === 404) continue;
-
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        lastError = data?.error?.message || lastError;
-        throw new Error(lastError);
-      }
-      return data;
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data?.error?.message || "タスクの登録に失敗しました。");
     }
-    throw new Error(lastError);
+    return data;
   }
 
   if (addTodoBtn && todoTitleInput && todoPrioritySelect) {
@@ -121,6 +112,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!historyList) return;
     try {
       const res = await fetch("/ai/histories");
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error(`履歴APIがJSONを返しませんでした (HTTP ${res.status})`);
+      }
+
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.error || "履歴の取得に失敗しました。");
@@ -140,7 +136,8 @@ document.addEventListener("DOMContentLoaded", () => {
           "rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 space-y-2";
 
         const header = document.createElement("div");
-        header.className = "flex items-center justify-between gap-2 text-xs text-slate-500";
+        header.className =
+          "flex items-center justify-between gap-2 text-xs text-slate-500";
         const dateStr = item.created_at
           ? new Date(item.created_at).toLocaleString("ja-JP")
           : "";
@@ -151,7 +148,8 @@ document.addEventListener("DOMContentLoaded", () => {
         qEl.textContent = `Q: ${item.prompt}`;
 
         const aEl = document.createElement("p");
-        aEl.className = "text-xs text-slate-600 whitespace-pre-wrap line-clamp-3";
+        aEl.className =
+          "text-xs text-slate-600 whitespace-pre-wrap line-clamp-3";
         aEl.textContent = item.answer;
 
         const actions = document.createElement("div");
@@ -164,7 +162,8 @@ document.addEventListener("DOMContentLoaded", () => {
         loadBtn.textContent = "回答欄に読み込む / TODO化";
         loadBtn.addEventListener("click", () => {
           promptInput.value = item.prompt;
-          if (charCount) charCount.textContent = `${promptInput.value.length} / 2000`;
+          if (charCount)
+            charCount.textContent = `${promptInput.value.length} / 2000`;
           if (answerBox) answerBox.textContent = item.answer;
           if (usedModelBadge) {
             usedModelBadge.textContent = `モデル: ${item.model}`;

@@ -37,7 +37,6 @@ export async function generateAiAnswer(
 
   const answer = response.text ?? "回答を生成できませんでした。";
 
-  // Neon DB に質問と回答を保存
   const result = await pool.query<AiHistory>(
     `INSERT INTO ai_histories (prompt, answer, model)
      VALUES ($1, $2, $3)
