@@ -2,6 +2,7 @@ import express, { NextFunction, Request, Response } from 'express';
 import path from 'path';
 import { pool } from './db.js';
 import todoRouter from './src/apps/todo/todoRouter.js';
+import aiRouter from "./src/apps/ai/aiRouter";
 
 const app = express(); // Expressアプリケーションを作成
 const port: number = 3000; // ローカルで使用するポート番号
@@ -72,6 +73,7 @@ app.get('/todo', (_req: Request, res: Response): void => {
 // 「/api/v1/todos」および「/api/v2/todos」のAPIルーティング
 app.use('/api/v1/todos', todoRouter);
 app.use('/api/v2/todos', todoRouter);
+app.use("/ai", aiRouter);
 
 // ------------------------------
 // サーバー起動

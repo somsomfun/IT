@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen py-10 px-4">
+  <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold text-slate-900">AIに質問する</h1>
+      <a href="/todo" class="text-sm text-blue-600 hover:underline">← TODO一覧へ</a>
+    </div>
+
+    <form id="aiForm" class="space-y-5">
+      <div>
+        <label for="model" class="block text-sm font-semibold text-slate-700 mb-1.5">使用モデル</label>
+        <select id="model" name="model" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm">
+          <option value="gemini-2.5-flash">gemini-2.5-flash（標準）</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash（最新バランス型）</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（高速・軽量）</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <label for="prompt" class="block text-sm font-semibold text-slate-700">質問内容</label>
+          <span id="charCount" class="text-xs text-slate-400">0 / 2000</span>
+        </div>
+        <textarea
+          id="prompt"
+          rows="4"
+          maxlength="2000"
+          placeholder="ここに質問を入力してください..."
+          class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"
+          required
+        ></textarea>
+      </div>
+
+      <div id="errorBox" class="hidden rounded-lg bg-red-50 border border-red-200 p-3.5 text-sm text-red-700"></div>
+
+      <button
+        id="submitBtn"
+        type="submit"
+        class="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+      >
+        質問を送信する
+      </button>
+    </form>
+
+    <div class="mt-8 pt-6 border-t border-slate-200">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-base font-bold text-slate-900">AIの回答</h2>
+        <span id="usedModelBadge" class="hidden rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800"></span>
+      </div>
+      <div id="answerBox" class="min-h-[120px] rounded-lg bg-slate-50 border border-slate-200 p-4 text-sm whitespace-pre-wrap">ここにAIからの回答が表示されます。</div>
+    </div>
+  </div>
+
+  <script src="/ai/ai.js"></script>
+</body>
+</html>
