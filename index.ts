@@ -1,12 +1,19 @@
 import express, { NextFunction, Request, Response } from 'express';
+import { createServer } from 'node:http';
 import path from 'path';
 import { pool } from './db.js';
 import todoRouter from './src/apps/todo/todoRouter.js';
-import aiRouter from "./src/apps/ai/aiRouter";
-import aiV2ApiRouter, { aiV2PageRouter } from "./src/apps/ai/v2/aiV2Router.js";
+import aiRouter from './src/apps/ai/aiRouter.js';
+import aiV2ApiRouter, { aiV2PageRouter } from './src/apps/ai/v2/aiV2Router.js';
+import { chatApiRouter, chatPageRouter } from './src/apps/chat/chatRouter.js';
+import { initChatSocket } from './src/apps/chat/chatService.js';
 
 const app = express(); // Expressアプリケーションを作成
-const port: number = 3000; // ローカルで使用するポート番号
+const httpServer = createServer(app); // Socket.IO統合用HTTPサーバー
+const port: number = Number(process.env.PORT) || 3000; // ローカルで使用するポート番号
+
+// Socket.IO 初期化（WebSocket限定）
+initChatSocket(httpServer);
 
 // ------------------------------
 // Expressの基本設定
@@ -75,15 +82,20 @@ app.get('/todo', (_req: Request, res: Response): void => {
 // 「/api/v1/todos」および「/api/v2/todos」のAPIルーティング
 app.use('/api/v1/todos', todoRouter);
 app.use('/api/v2/todos', todoRouter);
-app.use("/ai/v2", aiV2PageRouter);
-app.use("/ai", aiRouter);
+app.use('/ai/v2', aiV2PageRouter);
+app.use('/ai', aiRouter);
+
+// 「/chat」および「/api/chat」のルーティング
+app.use('/chat', chatPageRouter);
+app.use('/api/chat', chatApiRouter);
 
 // ------------------------------
-// サーバー起動
+// サーバー起動（ローカル実行時のみ）
 // ------------------------------
+if (process.env.VERCEL !== '1') {
+  httpServer.listen(port, (): void => {
+    console.log(`Server started: http://localhost:${port}`);
+  });
+}
 
-app.listen(port, (): void => {
-  console.log(`Server started: http://localhost:${port}`);
-});
-
-export default app;
+export default httpServer;
