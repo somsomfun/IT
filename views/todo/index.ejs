@@ -24,10 +24,11 @@
     header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       border-bottom: 1px solid #e5e7eb;
       padding-bottom: 12px;
       margin-bottom: 20px;
+      gap: 12px;
     }
     h1 {
       margin: 0;
@@ -42,9 +43,28 @@
       vertical-align: middle;
       margin-left: 6px;
     }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
     .count {
       font-size: 0.9rem;
       color: #6b7280;
+    }
+    .ai-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #2563eb;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .ai-link:hover {
+      background-color: #dbeafe;
     }
     .todo-form {
       display: flex;
@@ -219,7 +239,10 @@
   <main class="container">
     <header>
       <h1>TODOリスト<span class="badge-v2">V2</span></h1>
-      <span id="todo-count" class="count">読み込み中...</span>
+      <div class="header-right">
+        <span id="todo-count" class="count">読み込み中...</span>
+        <a href="/ai" class="ai-link">AIに質問する →</a>
+      </div>
     </header>
 
     <form id="todo-form" class="todo-form" novalidate>
