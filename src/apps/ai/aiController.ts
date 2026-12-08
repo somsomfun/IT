@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { generateAiAnswer, getAiHistories } from "./aiService";
+import { generateAiAnswer, getAiHistories } from "./aiService.js";
 
 // 画面表示 (GET /ai)
 export const renderAiPage = (req: Request, res: Response): void => {
