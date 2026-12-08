@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f7fa;
+      color: #1f2937;
+    }
+    .app-container {
+      display: flex;
+      height: 100vh;
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #fff;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.08);
+    }
+    .sidebar {
+      width: 280px;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      background: #f9fafb;
+    }
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .sidebar-header h1 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    .nav-links {
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .nav-links a {
+      color: #2563eb;
+      text-decoration: none;
+      margin-right: 10px;
+    }
+    .new-conv-form {
+      display: flex;
+      gap: 6px;
+    }
+    .new-conv-form input {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .new-conv-form button {
+      padding: 6px 10px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .new-conv-form button:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+    .conv-list {
+      list-style: none;
+      margin: 0;
+      padding: 8px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .conv-item {
+      padding: 10px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 4px;
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .conv-item:hover {
+      background: #e5e7eb;
+    }
+    .conv-item.active {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: bold;
+    }
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #e5e7eb;
+      font-weight: bold;
+      font-size: 16px;
+      background: #fff;
+    }
+    .turns-container {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .empty-message {
+      color: #6b7280;
+      text-align: center;
+      margin-top: 40px;
+      font-size: 14px;
+    }
+    .turn-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px 12px 2px 12px;
+      max-width: 75%;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14px;
+    }
+    .msg-model {
+      align-self: flex-start;
+      background: #f3f4f6;
+      color: #111827;
+      padding: 10px 14px;
+      border-radius: 12px 12px 12px 2px;
+      max-width: 80%;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14px;
+      border: 1px solid #e5e7eb;
+    }
+    .error-banner {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 10px 16px;
+      font-size: 13px;
+      border-top: 1px solid #fecaca;
+      display: none;
+    }
+    .input-area {
+      padding: 16px 20px;
+      border-top: 1px solid #e5e7eb;
+      background: #f9fafb;
+      display: flex;
+      gap: 10px;
+    }
+    .input-area textarea {
+      flex: 1;
+      height: 64px;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      resize: none;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .input-area button {
+      padding: 0 20px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .input-area button:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>AIに質問する V2</h1>
+        <div class="nav-links">
+          <a href="/ai/">V1画面へ</a>
+          <a href="/todo">TODOへ</a>
+        </div>
+        <form id="new-conv-form" class="new-conv-form">
+          <input
+            type="text"
+            id="new-conv-title"
+            placeholder="新しい会話名 (1〜50文字)"
+            maxlength="50"
+            required
+          />
+          <button type="submit" id="create-conv-btn">作成</button>
+        </form>
+      </div>
+      <ul id="conv-list" class="conv-list"></ul>
+    </aside>
+
+    <main class="main-area">
+      <div id="chat-header" class="chat-header">会話を選択してください</div>
+      <div id="turns-container" class="turns-container">
+        <div class="empty-message">左の一覧から会話を選ぶか、新しい会話を作成してください。</div>
+      </div>
+      <div id="error-banner" class="error-banner"></div>
+      <form id="ask-form" class="input-area">
+        <textarea
+          id="prompt-input"
+          placeholder="質問を入力してください（1〜2000文字）"
+          disabled
+        ></textarea>
+        <button type="submit" id="send-btn" disabled>送信</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="/ai/v2/ai_v2.js"></script>
+</body>
+</html>
