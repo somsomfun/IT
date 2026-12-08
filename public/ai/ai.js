@@ -1,61 +1,77 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("aiForm");
-  const promptInput = document.getElementById("prompt");
+  const form = document.getElementById("ai-form");
   const modelSelect = document.getElementById("model");
-  const charCount = document.getElementById("charCount");
-  const submitBtn = document.getElementById("submitBtn");
-  const errorBox = document.getElementById("errorBox");
-  const answerBox = document.getElementById("answerBox");
-  const usedModelBadge = document.getElementById("usedModelBadge");
+  const promptInput = document.getElementById("prompt");
+  const charCount = document.getElementById("char-count");
+  const errorBox = document.getElementById("error-box");
+  const submitBtn = document.getElementById("submit-btn");
+  const usedModelBadge = document.getElementById("used-model-badge");
+  const answerBox = document.getElementById("answer-box");
+
+  if (!form || !promptInput) return;
 
   promptInput.addEventListener("input", () => {
-    charCount.textContent = `${promptInput.value.length} / 2000`;
+    if (charCount) {
+      charCount.textContent = `${promptInput.value.length} / 2000`;
+    }
   });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    errorBox.classList.add("hidden");
 
     const prompt = promptInput.value.trim();
-    const model = modelSelect.value;
+    const model = modelSelect ? modelSelect.value : "gemini-3.5-flash-lite";
 
     if (!prompt) {
-      errorBox.textContent = "質問内容を入力してください。";
-      errorBox.classList.remove("hidden");
+      if (errorBox) {
+        errorBox.textContent = "質問内容を入力してください。";
+        errorBox.classList.remove("hidden");
+      }
       return;
     }
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = "AIが回答を生成中...";
-    usedModelBadge.classList.add("hidden");
-    answerBox.textContent = "考え中です...";
+    if (errorBox) errorBox.classList.add("hidden");
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "送信中...";
+    }
+    if (answerBox) {
+      answerBox.textContent = "AIが回答を生成しています...";
+    }
 
     try {
-      const response = await fetch("/ai/ask", {
+      const res = await fetch("/ai/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt, model }),
       });
 
-      const data = await response.json();
+      const data = await res.json();
 
-      if (!response.ok || !data.success) {
-        errorBox.textContent = data.error || "エラーが発生しました。";
-        errorBox.classList.remove("hidden");
-        answerBox.textContent = "回答を取得できませんでした。";
-        return;
+      if (!res.ok) {
+        throw new Error(data.error || "エラーが発生しました。");
       }
 
-      answerBox.textContent = data.answer;
-      usedModelBadge.textContent = `モデル: ${data.model}`;
-      usedModelBadge.classList.remove("hidden");
+      if (answerBox) {
+        answerBox.textContent = data.answer;
+      }
+      if (usedModelBadge && data.model) {
+        usedModelBadge.textContent = `モデル: ${data.model}`;
+        usedModelBadge.classList.remove("hidden");
+      }
     } catch (err) {
-      errorBox.textContent = "通信エラーが発生しました。";
-      errorBox.classList.remove("hidden");
-      answerBox.textContent = "通信エラーが発生しました。";
+      if (errorBox) {
+        errorBox.textContent = err instanceof Error ? err.message : "通信エラーが発生しました。";
+        errorBox.classList.remove("hidden");
+      }
+      if (answerBox) {
+        answerBox.textContent = "回答の取得に失敗しました。";
+      }
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "質問を送信する";
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "質問を送信する";
+      }
     }
   });
 });
