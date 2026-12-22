@@ -7,6 +7,8 @@ import aiRouter from './src/apps/ai/aiRouter.js';
 import aiV2ApiRouter, { aiV2PageRouter } from './src/apps/ai/v2/aiV2Router.js';
 import { chatApiRouter, chatPageRouter } from './src/apps/chat/chatRouter.js';
 import { initChatSocket } from './src/apps/chat/chatService.js';
+import { chatV2ApiRouter, chatV2PageRouter } from './src/apps/chat_v2/chatV2Controller.js';
+import { initChatV2Socket } from './src/apps/chat_v2/chatV2Socket.js';
 
 const app = express(); // Expressアプリケーションを作成
 const httpServer = createServer(app); // Socket.IO統合用HTTPサーバー
@@ -14,6 +16,7 @@ const port: number = Number(process.env.PORT) || 3000; // ローカルで使用�
 
 // Socket.IO 初期化（WebSocket限定）
 initChatSocket(httpServer);
+initChatV2Socket(httpServer);
 
 // ------------------------------
 // Expressの基本設定
@@ -88,6 +91,10 @@ app.use('/ai', aiRouter);
 // 「/chat」および「/api/chat」のルーティング
 app.use('/chat', chatPageRouter);
 app.use('/api/chat', chatApiRouter);
+
+// 「/chat/v2」および「/api/chat/v2」のルーティング
+app.use('/chat/v2', chatV2PageRouter);
+app.use('/api/chat/v2', chatV2ApiRouter);
 
 // ------------------------------
 // サーバー起動（ローカル実行時のみ）

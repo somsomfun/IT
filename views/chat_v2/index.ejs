@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat V2 - パスワード付きルーム</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; color: #111827; }
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+    .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; background: #fff; }
+    .row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    input, button { padding: 8px 10px; font-size: 14px; }
+    .room-item { border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px; margin-bottom: 8px; }
+    .messages { height: 340px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #f9fafb; }
+    .msg { margin-bottom: 10px; }
+    .meta { font-size: 12px; color: #6b7280; }
+    .status { min-height: 20px; color: #b91c1c; font-size: 13px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Chat V2（最大5ルーム・各5席・1〜60分）</h1>
+  <p><a href="/chat">V1チャットへ戻る</a></p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>ルーム作成</h2>
+      <form id="create-room-form">
+        <div class="row">
+          <label for="room-name">ルーム名（1〜40文字）</label>
+          <input id="room-name" name="name" maxlength="40" required />
+        </div>
+        <div class="row">
+          <label for="room-password">パスワード（4〜64文字）</label>
+          <input id="room-password" name="password" type="password" minlength="4" maxlength="64" required />
+        </div>
+        <div class="row">
+          <label for="room-duration">維持時間（1〜60分）</label>
+          <input id="room-duration" name="durationMinutes" type="number" min="1" max="60" value="15" required />
+        </div>
+        <button type="submit">ルームを作成</button>
+      </form>
+      <div id="create-status" class="status"></div>
+
+      <hr style="margin: 16px 0;" />
+      <h2>有効なルーム一覧</h2>
+      <button id="refresh-rooms-btn" type="button">更新</button>
+      <div id="room-list" style="margin-top: 10px;"></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 id="active-room-title">未入室</h2>
+        <button id="leave-room-btn" type="button" disabled>明示退出</button>
+      </div>
+      <div id="room-status" class="status"></div>
+
+      <div id="messages-box" class="messages"></div>
+
+      <form id="send-message-form">
+        <div class="row">
+          <label for="sender-name">表示名（任意）</label>
+          <input id="sender-name" name="senderName" maxlength="24" placeholder="ゲスト" />
+        </div>
+        <div class="row">
+          <label for="message-body">メッセージ（1〜500文字）</label>
+          <input id="message-body" name="body" maxlength="500" required disabled />
+        </div>
+        <button id="send-message-btn" type="submit" disabled>送信</button>
+      </form>
+    </section>
+  </div>
+
+  <script src="/socket.io-v2/socket.io.js"></script>
+  <script src="/js/chat_v2/roomView.js"></script>
+  <script src="/js/chat_v2/roomList.js"></script>
+</body>
+</html>
